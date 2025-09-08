@@ -1,27 +1,20 @@
-// Bootstrap (CSS & JS bundle)
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
-import "./index.css";
-
+import "./index.css"; // Tailwind-only
 import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import Mahasiswa from "./pages/Mahasiswa";
 
-type Role = "admin" | "mahasiswa";
+const getUser = () => JSON.parse(localStorage.getItem("user") || "null");
 
-const getUser = () => {
-  try {
-    return JSON.parse(localStorage.getItem("user") || "null");
-  } catch {
-    return null;
-  }
-};
-
-const Protected = ({ role, children }: { role: Role; children: JSX.Element }) => {
+const Protected = ({
+  role,
+  children,
+}: {
+  role: "admin" | "mahasiswa";
+  children: JSX.Element;
+}) => {
   const user = getUser();
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== role) return <Navigate to={`/${user.role}`} replace />;
@@ -47,8 +40,6 @@ const router = createBrowserRouter([
       </Protected>
     ),
   },
-  // fallback: apa pun yang tidak dikenal -> login
-  { path: "*", element: <Navigate to="/login" replace /> },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

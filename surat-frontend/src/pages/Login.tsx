@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, getCsrf } from "../lib/axios";
-import logo from "../assets/itb-logo.png";
+import logo from "../assets/itb-logo.png"; // pastikan logo ada di src/assets/itb-logo.png
 
 export default function Login() {
   const [email, setEmail] = useState("admin@kampus.test");
@@ -8,119 +8,87 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // helper: kirim login sekali
-  const doLogin = async () => {
-    await getCsrf(); // pastikan XSRF cookie ada
-    const { data } = await api.post("/login", { email, password });
-    localStorage.setItem("user", JSON.stringify(data.user));
-    window.location.href = data.user.role === "admin" ? "/admin" : "/mahasiswa";
-  };
-
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); // cegah submit default ke 5173
+    e.preventDefault();
     setErr(null);
     setLoading(true);
     try {
-      await doLogin();
+      await getCsrf();
+      const { data } = await api.post("/login", { email, password });
+      localStorage.setItem("user", JSON.stringify(data.user));
+      window.location.href =
+        data.user.role === "admin" ? "/admin" : "/mahasiswa";
     } catch (error: any) {
-      // Jika CSRF mismatch (419), coba ambil cookie lagi & retry sekali
-      const status = error?.response?.status;
-      if (status === 419) {
-        try {
-          await getCsrf();
-          await doLogin();
-          return;
-        } catch (e2: any) {
-          const msg =
-            e2?.response?.data?.message ||
-            e2?.response?.data?.errors?.email?.[0] ||
-            "CSRF token mismatch. Coba muat ulang halaman.";
-          setErr(msg);
-        }
-      } else {
-        const msg =
-          error?.response?.data?.message ||
-          error?.response?.data?.errors?.email?.[0] ||
-          "Login gagal";
-        setErr(msg);
-      }
+      setErr(error?.response?.data?.message || "Login gagal");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      className="min-vh-100 d-flex align-items-center justify-content-center p-3"
-      style={{
-        background:
-          "linear-gradient(135deg, #0d47a1 0%, #1976d2 40%, #42a5f5 100%)",
-      }}
-    >
-      <div className="container" style={{ maxWidth: 420 }}>
-        <div className="card shadow-lg border-0">
-          <div className="card-body p-4 p-md-5">
-            <div className="text-center mb-3">
-              <img
-                src={logo}
-                alt="Logo ITB"
-                className="img-fluid"
-                style={{ width: 84, height: 84 }}
-              />
-            </div>
-
-            <h1 className="h4 fw-bold text-center text-primary mb-1">
-              Sistem Surat Mahasiswa
-            </h1>
-            <p className="text-center text-muted mb-4">
-              Institut Teknologi Bandung
-            </p>
-
-            {err && (
-              <div className="alert alert-danger py-2" role="alert">
-                {err}
-              </div>
-            )}
-
-            <form onSubmit={submit} noValidate>
-              <div className="mb-3">
-                <label className="form-label">Email</label>
-                <input
-                  type="email"
-                  className="form-control"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@kampus.ac.id"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-
-              <div className="mb-4">
-                <label className="form-label">Kata Sandi</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  required
-                />
-              </div>
-
-              <button className="btn btn-primary w-100" type="submit" disabled={loading}>
-                {loading ? "Masuk..." : "Masuk"}
-              </button>
-            </form>
-
-            <p className="text-center text-muted small mt-3 mb-0">
-              Coba: <b>admin@kampus.test</b> / <b>password123</b> atau{" "}
-              <b>mhs@kampus.test</b> / <b>password123</b>
-            </p>
-          </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 p-4">
+      <form
+        onSubmit={submit}
+        className="bg-white w-full max-w-sm rounded-2xl p-8 shadow-2xl space-y-6"
+      >
+        {/* Logo */}
+        <div className="flex flex-col items-center space-y-3">
+          <img src={logo} alt="Logo ITB" className="w-20 h-20" />
+          <h1 className="text-xl font-extrabold text-blue-900 text-center">
+            Sistem Surat Mahasiswa
+          </h1>
+          <p className="text-sm text-gray-500 text-center">
+            Institut Teknologi Bandung
+          </p>
         </div>
-      </div>
+
+        {/* Error message */}
+        {err && (
+          <div className="text-sm text-red-600 bg-red-50 border border-red-200 p-2 rounded-lg">
+            {err}
+          </div>
+        )}
+
+        {/* Input Email */}
+        <div className="flex flex-col gap-1">
+          <label className="text-sm font-medium text-gray-700">Email</label>
+          <input
+            type="email"
+            className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email@kampus.ac.id"
+            autoComplete="email"
+          />
+        </div>
+
+        {/* Input Password */}
+        <div className="flex flex-col gap-1">
+          <label className="text-sm font-medium text-gray-700">Kata Sandi</label>
+          <input
+            type="password"
+            className="w-full border rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            autoComplete="current-password"
+          />
+        </div>
+
+        {/* Submit button */}
+        <button
+          disabled={loading}
+          className="w-full rounded-lg py-2 font-semibold text-white disabled:opacity-60
+                     bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 transition"
+        >
+          {loading ? "Masuk..." : "Masuk"}
+        </button>
+
+        <p className="text-xs text-gray-500 text-center">
+          Gunakan akun: <b>admin@kampus.test</b> / <b>password123</b> atau{" "}
+          <b>mhs@kampus.test</b> / <b>password123</b>
+        </p>
+      </form>
     </div>
   );
 }
